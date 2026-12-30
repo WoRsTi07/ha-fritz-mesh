@@ -1,0 +1,21 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "FRITZ! Mesh Info",
+                "description": "Reads link speed, band and signal of every device from the mesh overview, using the existing FRITZ! integration."
+            }
+        },
+        "abort": {
+            "already_configured": "Already configured.",
+            "keine_fritz": "Set up the FRITZ! integration first."
+        }
+    },
+    "entity": {
+        "sensor": {
+            "mesh": {
+                "name": "Mesh devices"
+            }
+        }
+    }
+}

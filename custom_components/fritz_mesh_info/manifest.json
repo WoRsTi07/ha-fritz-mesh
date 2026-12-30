@@ -1,0 +1,13 @@
+{
+  "domain": "fritz_mesh_info",
+  "name": "FRITZ! Mesh Info",
+  "codeowners": ["@WoRsTi07"],
+  "config_flow": true,
+  "dependencies": ["fritz"],
+  "documentation": "https://github.com/WoRsTi07/ha-fritz-mesh",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/WoRsTi07/ha-fritz-mesh/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

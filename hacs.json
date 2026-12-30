@@ -1,0 +1,5 @@
+{
+    "name": "FRITZ! Mesh Info",
+    "render_readme": true,
+    "homeassistant": "2025.1.0"
+}

@@ -1,0 +1,21 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "FRITZ! Mesh Info",
+                "description": "Liest Verbindungsgeschwindigkeit, Funkband und Signal jedes Ger\u00e4ts aus der Mesh-\u00dcbersicht. Es wird die Verbindung der FRITZ!-Integration genutzt."
+            }
+        },
+        "abort": {
+            "already_configured": "Ist schon eingerichtet.",
+            "keine_fritz": "Bitte zuerst die FRITZ!-Integration einrichten."
+        }
+    },
+    "entity": {
+        "sensor": {
+            "mesh": {
+                "name": "Mesh-Ger\u00e4te"
+            }
+        }
+    }
+}
