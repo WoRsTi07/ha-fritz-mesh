@@ -76,7 +76,7 @@ def auswerten(mesh: dict) -> dict:
                 else:
                     continue  # zwei Geräte hinter einem Switch o. ä.: keine Daten
                 eltern_n, kind_n = (n1, n2) if eltern_ist_1 else (n2, n1)
-                if not kind_n.get("device_name") and not kind_n.get("is_meshed"):
+                if l.get("type") == "LAN" and not kind_n.get("device_name") and not kind_n.get("is_meshed"):
                     # unbenannter Knoten = Netzwerk-Switch der FRITZ!Box: Kabel-Uplink eines Repeaters
                     if eltern_n.get("mesh_role") == "slave" and eltern_n.get("uid") in knoten and knoten[eltern_n["uid"]]["uplink"] is None:
                         r = _mbit(l.get("cur_data_rate_tx"))
