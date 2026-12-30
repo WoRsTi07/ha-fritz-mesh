@@ -81,8 +81,10 @@ class FritzMeshCard extends HTMLElement {
         return;
       }
       if (!g) { el.innerHTML = el.dataset.w === '1' ? '' : '<span class="mx">über Netzwerk-Switch · Tempo meldet die Box nicht</span>'; return; }
-      const sg = SIG(g.signal);
-      el.innerHTML = `<span class="bd">${ESC(g.band)}</span><span class="dn2">⇣ ${MB(g.down)}</span><span class="up2">⇡ ${MB(g.up)}</span> Mbit/s${g.max_down ? ` <span class="mx">(max ${MB(g.max_down)})</span>` : ''}`
+      const sg = SIG(g.signal), schnell = Math.max(g.down || 0, g.up || 0);
+      const aktiv = !g.lan && (g.band === '2,4 GHz' ? schnell > 100 : schnell > 24);
+      const dev = el.closest('.dev'); if (dev) dev.classList.toggle('aktiv', aktiv);
+      el.innerHTML = `${aktiv ? '<span class="ak">● aktiv</span>' : ''}<span class="bd">${ESC(g.band)}</span><span class="dn2">⇣ ${MB(g.down)}</span><span class="up2">⇡ ${MB(g.up)}</span> Mbit/s${g.max_down ? ` <span class="mx">(max ${MB(g.max_down)})</span>` : ''}`
         + (sg ? ` <span class="sg" style="color:${sg[1]}">● ${sg[0]}</span>` : '');
     });
     r.querySelectorAll('[data-k]').forEach(el => {
@@ -163,6 +165,10 @@ class FritzMeshCard extends HTMLElement {
       .d3, .k3 { font-size: .68em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .d3 span { margin-right: 5px; } .bd { opacity: .75; } .dn2 { color: ${TK}; } .up2 { color: ${LI}; } .sg { font-weight: 600; } .mx { opacity: .6; }
       .k3 { opacity: .9; }
+      .dev.aktiv { background: color-mix(in srgb, ${TK} 16%, transparent); box-shadow: 0 0 12px color-mix(in srgb, ${TK} 45%, transparent); }
+      .dev.aktiv .di { animation: puls 1.4s ease-in-out infinite; --c: ${TK}; }
+      .ak { color: ${TK}; font-weight: 700; animation: atm 1.6s infinite; }
+      @keyframes atm { 50% { opacity: .45; } }
       .art { font-size: .7em; opacity: .8; white-space: nowrap; } .art ha-icon { --mdc-icon-size: 14px; vertical-align: -2px; }
       .leer { font-size: .8em; opacity: .6; padding: 6px; }
       details { margin-top: 12px; } summary { cursor: pointer; font-size: .85em; opacity: .8; padding: 4px; }
