@@ -23,14 +23,14 @@ def _mbit(v) -> float | None:
     return round(v / 1000, 1) if v > 0 else None
 
 
-def _dbm(*rcpi) -> int | None:
-    for r in rcpi:
+def _dbm(*werte) -> int | None:
+    for r in werte:
         try:
             r = float(r)
         except (TypeError, ValueError):
             continue
-        if 0 < r < 221:
-            return round(r / 2 - 110)
+        if -110 < r < 0:
+            return round(r)
     return None
 
 
@@ -66,12 +66,21 @@ def auswerten(mesh: dict) -> dict:
                 if not n1 or not n2:
                     continue
                 m1, m2 = bool(n1.get("is_meshed")), bool(n2.get("is_meshed"))
-                if m1 and m2:
-                    # Strecke zwischen zwei Mesh-Punkten: Kind ist der Repeater (slave)
-                    eltern_ist_1 = n2.get("mesh_role") == "slave" or n1.get("mesh_role") == "master"
-                elif m1 or m2:
+                f1, f2 = (i1.get("name") or "").upper(), (i2.get("name") or "").upper()
+                if f1.startswith("UPLINK"):
+                    eltern_ist_1 = False
+                elif f2.startswith("UPLINK"):
+                    eltern_ist_1 = True
+                elif m1 != m2:
                     eltern_ist_1 = m1
                 else:
+                    continue  # zwei Geräte hinter einem Switch o. ä.: keine Daten
+                eltern_n, kind_n = (n1, n2) if eltern_ist_1 else (n2, n1)
+                if not kind_n.get("device_name") and not kind_n.get("is_meshed"):
+                    # unbenannter Knoten = Netzwerk-Switch der FRITZ!Box: Kabel-Uplink eines Repeaters
+                    if eltern_n.get("mesh_role") == "slave" and eltern_n.get("uid") in knoten and knoten[eltern_n["uid"]]["uplink"] is None:
+                        r = _mbit(l.get("cur_data_rate_tx"))
+                        knoten[eltern_n["uid"]]["uplink"] = {"band": "LAN", "lan": True, "down": r, "up": _mbit(l.get("cur_data_rate_rx")), "signal": None, "zu": None}
                     continue
                 eltern, kind = (n1, n2) if eltern_ist_1 else (n2, n1)
                 e_if, k_if = (i1, i2) if eltern_ist_1 else (i2, i1)
@@ -87,6 +96,8 @@ def auswerten(mesh: dict) -> dict:
                     "signal": None if band == "LAN" else sig, "ssid": e_if.get("ssid"),
                 }
                 if kind.get("is_meshed") and kind.get("uid") in knoten:
+                    if knoten[kind["uid"]]["uplink"] and not knoten[kind["uid"]]["uplink"]["lan"] and info["band"] == "2,4 GHz":
+                        continue  # bei zwei Funkstrecken die schnellere (5 GHz) behalten
                     knoten[kind["uid"]]["uplink"] = {**info, "zu": eltern.get("device_name")}
                     continue
                 if eltern.get("uid") in knoten:
@@ -95,14 +106,4 @@ def auswerten(mesh: dict) -> dict:
                     if mac:
                         geraete[mac] = {**info, "name": kind.get("device_name")}
 
-    roh = []
-    for n in nodes.values():
-        for i in n.get("node_interfaces", []) or []:
-            for l in i.get("node_links", []) or []:
-                if l.get("state") == "CONNECTED" and len(roh) < 40:
-                    a, b = nodes.get(l.get("node_1_uid"), {}), nodes.get(l.get("node_2_uid"), {})
-                    roh.append({"von": a.get("device_name") or a.get("device_mac_address"), "zu": b.get("device_name") or b.get("device_mac_address"),
-                                "meshed": [a.get("is_meshed"), b.get("is_meshed")], "rollen": [a.get("mesh_role"), b.get("mesh_role")],
-                                "if": [ifs.get(l.get("node_interface_1_uid"), (None, {}))[1].get("name"), ifs.get(l.get("node_interface_2_uid"), (None, {}))[1].get("name")],
-                                "hier": i.get("name"), **{k: v for k, v in l.items() if k not in ("uid", "node_1_uid", "node_2_uid", "node_interface_1_uid", "node_interface_2_uid")}})
-    return {"geraete": geraete, "knoten": list(knoten.values()), "roh": roh}
+    return {"geraete": geraete, "knoten": list(knoten.values())}

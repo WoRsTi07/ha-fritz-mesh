@@ -18,7 +18,7 @@ class MeshInfoSensor(CoordinatorEntity, SensorEntity):
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = "Geräte"
     # Große, schnell wechselnde Listen nicht in die Datenbank schreiben
-    _unrecorded_attributes = frozenset({"geraete", "knoten", "roh"})
+    _unrecorded_attributes = frozenset({"geraete", "knoten"})
 
     def __init__(self, coord, entry):
         super().__init__(coord)
@@ -32,4 +32,4 @@ class MeshInfoSensor(CoordinatorEntity, SensorEntity):
     @property
     def extra_state_attributes(self):
         d = self.coordinator.data or {}
-        return {"geraete": d.get("geraete", {}), "knoten": d.get("knoten", []), "roh": d.get("roh", [])}
+        return {"geraete": d.get("geraete", {}), "knoten": d.get("knoten", [])}

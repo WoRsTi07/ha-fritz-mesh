@@ -74,7 +74,7 @@ class FritzMeshCard extends HTMLElement {
       const g = G[el.dataset.m];
       if (!g) { el.innerHTML = ''; return; }
       const sg = SIG(g.signal);
-      el.innerHTML = `<span class="bd">${ESC(g.band)}</span><span class="dn2">⇣ ${MB(g.down)}</span><span class="up2">⇡ ${MB(g.up)}</span> Mbit/s`
+      el.innerHTML = `<span class="bd">${ESC(g.band)}</span><span class="dn2">⇣ ${MB(g.down)}</span><span class="up2">⇡ ${MB(g.up)}</span> Mbit/s${g.max_down ? ` <span class="mx">(max ${MB(g.max_down)})</span>` : ''}`
         + (sg ? ` <span class="sg" style="color:${sg[1]}">● ${sg[0]}</span>` : '');
     });
     r.querySelectorAll('[data-k]').forEach(el => {
@@ -82,7 +82,7 @@ class FritzMeshCard extends HTMLElement {
       const u = k && k.uplink;
       if (!u) { el.innerHTML = k && k.rolle === 'master' ? 'Haupt-Router' : ''; return; }
       const sg = SIG(u.signal);
-      el.innerHTML = `${u.lan ? 'per Kabel' : 'Funk ' + ESC(u.band)} zur ${ESC(u.zu === this._c.router ? 'Box' : this._knName(u.zu))}: ⇣ ${MB(u.down)} ⇡ ${MB(u.up)} Mbit/s`
+      el.innerHTML = `${u.lan ? 'per Kabel' : 'Funk ' + ESC(u.band)}${u.zu ? ' zu ' + ESC(u.zu === this._c.router ? 'Box' : this._knName(u.zu)) : ''}: ⇣ ${MB(u.down)} ⇡ ${MB(u.up)} Mbit/s${u.max_down ? ` (max ${MB(u.max_down)})` : ''}`
         + (sg ? ` <span style="color:${sg[1]}">● ${sg[0]}</span>` : '');
     });
   }
@@ -153,7 +153,7 @@ class FritzMeshCard extends HTMLElement {
       .d1 { font-size: .86em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .d2 { font-size: .7em; opacity: .7; }
       .d3, .k3 { font-size: .68em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .d3 span { margin-right: 5px; } .bd { opacity: .75; } .dn2 { color: ${TK}; } .up2 { color: ${LI}; } .sg { font-weight: 600; }
+      .d3 span { margin-right: 5px; } .bd { opacity: .75; } .dn2 { color: ${TK}; } .up2 { color: ${LI}; } .sg { font-weight: 600; } .mx { opacity: .6; }
       .k3 { opacity: .9; }
       .art { font-size: .7em; opacity: .8; white-space: nowrap; } .art ha-icon { --mdc-icon-size: 14px; vertical-align: -2px; }
       .leer { font-size: .8em; opacity: .6; padding: 6px; }
