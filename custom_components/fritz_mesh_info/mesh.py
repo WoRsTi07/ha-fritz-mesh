@@ -95,4 +95,14 @@ def auswerten(mesh: dict) -> dict:
                     if mac:
                         geraete[mac] = {**info, "name": kind.get("device_name")}
 
-    return {"geraete": geraete, "knoten": list(knoten.values())}
+    roh = []
+    for n in nodes.values():
+        for i in n.get("node_interfaces", []) or []:
+            for l in i.get("node_links", []) or []:
+                if l.get("state") == "CONNECTED" and len(roh) < 40:
+                    a, b = nodes.get(l.get("node_1_uid"), {}), nodes.get(l.get("node_2_uid"), {})
+                    roh.append({"von": a.get("device_name") or a.get("device_mac_address"), "zu": b.get("device_name") or b.get("device_mac_address"),
+                                "meshed": [a.get("is_meshed"), b.get("is_meshed")], "rollen": [a.get("mesh_role"), b.get("mesh_role")],
+                                "if": [ifs.get(l.get("node_interface_1_uid"), (None, {}))[1].get("name"), ifs.get(l.get("node_interface_2_uid"), (None, {}))[1].get("name")],
+                                "hier": i.get("name"), **{k: v for k, v in l.items() if k not in ("uid", "node_1_uid", "node_2_uid", "node_interface_1_uid", "node_interface_2_uid")}})
+    return {"geraete": geraete, "knoten": list(knoten.values()), "roh": roh}
