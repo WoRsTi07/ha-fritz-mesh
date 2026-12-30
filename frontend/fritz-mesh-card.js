@@ -7,6 +7,7 @@
 // knoten: {"fritz.box": "FRITZ!Box 7530", "repeaterwohnzimmer": "Repeater Wohnzimmer"}
 // names: {"192.168.178.64": "Unraid Tower"}                 # optional, nach IP oder Name
 // info: sensor.fritz_mesh_mesh_gerate                     # optional: Geschwindigkeit/Band/Signal je Gerät (FRITZ! Mesh Info)
+// extra: {"192.168.178.64": {speed: sensor.x, down: sensor.y, up: sensor.z}}  # optional: eigene Werte für Kabel-Geräte
 // offline: true                                             # Geräte, die gerade weg sind, unten zeigen
 
 const BL = '#29b6f6', GR = '#4caf50', OR = '#ffa726', LI = '#7e57c2', TK = '#26c6da', GA = '#78909c';
@@ -72,7 +73,14 @@ class FritzMeshCard extends HTMLElement {
     const G = inf.attributes.geraete || {}, K = inf.attributes.knoten || [];
     r.querySelectorAll('[data-m]').forEach(el => {
       const g = G[el.dataset.m];
-      if (!g) { el.innerHTML = ''; return; }
+      const x = (this._c.extra || {})[el.dataset.ip];
+      if (x) {
+        el.innerHTML = `<span class="bd">LAN</span>${x.speed ? `<span>${ESC(this._wert(x.speed))}</span>` : ''}`
+          + (x.down ? `<span class="dn2">⇣ ${ESC(this._wert(x.down))}</span>` : '') + (x.up ? `<span class="up2">⇡ ${ESC(this._wert(x.up))}</span>` : '')
+          + (x.down ? ' <span class="mx">(echte Daten)</span>' : '');
+        return;
+      }
+      if (!g) { el.innerHTML = el.dataset.w === '1' ? '' : '<span class="mx">über Netzwerk-Switch · Tempo meldet die Box nicht</span>'; return; }
       const sg = SIG(g.signal);
       el.innerHTML = `<span class="bd">${ESC(g.band)}</span><span class="dn2">⇣ ${MB(g.down)}</span><span class="up2">⇡ ${MB(g.up)}</span> Mbit/s${g.max_down ? ` <span class="mx">(max ${MB(g.max_down)})</span>` : ''}`
         + (sg ? ` <span class="sg" style="color:${sg[1]}">● ${sg[0]}</span>` : '');
@@ -105,7 +113,7 @@ class FritzMeshCard extends HTMLElement {
 
     const zeile = (d, j) => `<div class="dev" data-e="${ESC(d.id)}" style="animation-delay:${0.03 * j}s">
       <div class="di" style="--c:${d.wlan ? TK : BL}"><ha-icon icon="${geraet(d.name)}"></ha-icon></div>
-      <div class="dt"><div class="d1">${ESC(this._name(d))}</div><div class="d2">${ESC(d.ip)}</div><div class="d3" data-m="${ESC(d.mac)}"></div></div>
+      <div class="dt"><div class="d1">${ESC(this._name(d))}</div><div class="d2">${ESC(d.ip)}</div><div class="d3" data-m="${ESC(d.mac)}" data-ip="${ESC(d.ip)}" data-w="${d.wlan ? 1 : 0}"></div></div>
       <div class="art">${d.wlan ? '<ha-icon icon="mdi:wifi"></ha-icon> WLAN' : '<ha-icon icon="mdi:ethernet"></ha-icon> Kabel'}</div></div>`;
 
     const spalte = (k, i) => {
